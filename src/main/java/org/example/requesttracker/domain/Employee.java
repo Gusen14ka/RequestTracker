@@ -13,8 +13,6 @@ import lombok.Setter;
 public class Employee {
 
     @Id
-//    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "employee_seq")
-//    @SequenceGenerator(name = "employee_seq", sequenceName = "employee_seq", allocationSize = 500)
     @GeneratedValue(strategy =  GenerationType.IDENTITY)
     private Long id;
 

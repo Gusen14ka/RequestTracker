@@ -27,8 +27,6 @@ import java.time.Instant;
 public class Request {
 
     @Id
-//    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "request_seq")
-//    @SequenceGenerator(name = "request_seq", sequenceName = "request_seq", allocationSize = 500)
     @GeneratedValue(strategy =  GenerationType.IDENTITY)
     private Long id;
 

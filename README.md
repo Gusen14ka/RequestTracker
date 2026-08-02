@@ -70,6 +70,5 @@ REST API (для интеграций/автоматизации) дублиру
 - `requests` ссылается на `employees` дважды — как `author_id` и `executor_id`
 - Составной индекс `(executor_id, status, due_date)` на `requests` — под целевой запрос из задания
 
-## Известные упрощения
 
 

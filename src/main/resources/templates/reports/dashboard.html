@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Отчёты — Реестр заявок</title>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/common :: nav}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1 class="page-title">Отчёты</h1>
+    </div>
+
+    <div class="stat-row">
+        <div class="stat-card" th:each="entry : ${statusCounts}">
+            <div class="stat-card__value" th:text="${entry.value}">0</div>
+            <div class="stat-card__label" th:text="#{__${'status.' + entry.key}__}">Статус</div>
+        </div>
+        <div class="stat-card stat-card--overdue">
+            <div class="stat-card__value" th:text="${overdueCount}">0</div>
+            <div class="stat-card__label">Просрочено</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Выполнено по исполнителям</h2>
+
+    <div class="rank-list" th:if="${not doneByExecutor.isEmpty()}"
+         th:with="maxDone=${doneByExecutor.values().iterator().next()}">
+        <div class="rank-row" th:each="entry, stat : ${doneByExecutor}">
+            <span class="rank-row__index" th:text="${stat.count}">1</span>
+            <div>
+                <div class="rank-row__name" th:text="${entry.key}">Исполнитель</div>
+                <div class="rank-row__bar-track">
+                    <div class="rank-row__bar-fill"
+                         th:style="'width: ' + ${(entry.value * 100) / maxDone} + '%'"></div>
+                </div>
+            </div>
+            <span class="rank-row__value" th:text="${entry.value}">0</span>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${doneByExecutor.isEmpty()}">
+        Пока нет ни одной выполненной заявки
+    </div>
+</main>
+
+</body>
+</html>

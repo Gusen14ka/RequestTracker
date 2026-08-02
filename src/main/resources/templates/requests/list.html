@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Заявки — Реестр заявок</title>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/common :: nav}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Заявки</h1>
+            <p class="page-subtitle" th:text="'Всего найдено: ' + ${page.totalElements}">Всего найдено: 0</p>
+        </div>
+    </div>
+
+    <form class="filters" method="get" th:action="@{/requests}">
+        <div class="field">
+            <label for="status">Статус</label>
+            <select id="status" name="status">
+                <option value="">Любой</option>
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="#{__${'status.' + s}__}"
+                        th:selected="${s == selectedStatus}"></option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="executorId">Исполнитель</label>
+            <select id="executorId" name="executorId">
+                <option value="">Любой</option>
+                <option th:each="e : ${employees}"
+                        th:value="${e.id}"
+                        th:text="${e.fullName}"
+                        th:selected="${e.id == selectedExecutorId}"></option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="departmentId">Подразделение</label>
+            <select id="departmentId" name="departmentId">
+                <option value="">Любое</option>
+                <option th:each="d : ${departments}"
+                        th:value="${d.id}"
+                        th:text="${d.name}"
+                        th:selected="${d.id == selectedDepartmentId}"></option>
+            </select>
+        </div>
+
+        <div class="field checkbox-field">
+            <input type="checkbox" id="overdueOnly" name="overdueOnly" value="true" th:checked="${overdueOnly}"/>
+            <label for="overdueOnly">Только просроченные</label>
+        </div>
+
+        <button type="submit" class="btn">Применить</button>
+        <a th:href="@{/requests}" class="btn btn--ghost">Сбросить</a>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Номер</th>
+                <th>Исполнитель</th>
+                <th>Подразделение</th>
+                <th>Описание</th>
+                <th>Срок</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${page.content}">
+                <td class="mono" th:text="${r.number}">REQ-0001</td>
+                <td th:text="${r.executorName}">Исполнитель</td>
+                <td class="muted" th:text="${r.departmentName}">Отдел</td>
+                <td th:text="${r.description}">Описание</td>
+                <td>
+                    <span class="mono" th:text="${#temporals.format(r.dueDate, 'dd.MM.yyyy HH:mm')}">01.01.2026</span>
+                    <div th:if="${r.overdue}" class="overdue-flag">Просрочена</div>
+                </td>
+                <td>
+                    <span class="status-chip"
+                          th:classappend="'status-chip--' + ${#strings.toLowerCase(r.status)}"
+                          th:text="#{__${'status.' + r.status}__}">Статус</span>
+                </td>
+                <td>
+                    <form th:if="${r.status.name() == 'NEW'}" class="status-form" method="post"
+                          th:action="@{/requests/{id}/status(id=${r.id})}">
+                        <input type="hidden" name="status" value="IN_PROGRESS"/>
+                        <button type="submit">Взять в работу</button>
+                    </form>
+                    <form th:if="${r.status.name() == 'IN_PROGRESS'}" class="status-form" method="post"
+                          th:action="@{/requests/{id}/status(id=${r.id})}">
+                        <input type="hidden" name="status" value="DONE"/>
+                        <button type="submit">Завершить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <div class="empty-state" th:if="${page.content.isEmpty()}">
+            Заявок по заданным условиям не найдено
+        </div>
+    </div>
+
+    <div class="pagination" th:if="${page.totalPages > 1}">
+        <span th:text="'Страница ' + ${page.number + 1} + ' из ' + ${page.totalPages}">Страница 1 из 1</span>
+        <div class="pagination__links">
+            <a th:if="${page.hasPrevious()}"
+               th:href="@{/requests(status=${selectedStatus}, executorId=${selectedExecutorId}, departmentId=${selectedDepartmentId}, overdueOnly=${overdueOnly}, page=${page.number - 1})}">
+                Назад
+            </a>
+            <span th:unless="${page.hasPrevious()}" class="pagination__disabled">Назад</span>
+
+            <a th:if="${page.hasNext()}"
+               th:href="@{/requests(status=${selectedStatus}, executorId=${selectedExecutorId}, departmentId=${selectedDepartmentId}, overdueOnly=${overdueOnly}, page=${page.number + 1})}">
+                Вперёд
+            </a>
+            <span th:unless="${page.hasNext()}" class="pagination__disabled">Вперёд</span>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

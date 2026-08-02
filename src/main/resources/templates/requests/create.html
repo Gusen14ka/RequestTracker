@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Новая заявка — Реестр заявок</title>
+    <th:block th:replace="~{fragments/common :: head}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/common :: nav}"></div>
+
+<main class="container">
+    <div class="page-header">
+        <h1 class="page-title">Новая заявка</h1>
+    </div>
+
+    <div class="form-card">
+        <form th:action="@{/requests}" th:object="${requestCreateDto}" method="post">
+
+            <div class="form-errors" th:if="${#fields.hasErrors('*')}">
+                <div th:each="err : ${#fields.errors('*')}" th:text="${err}"></div>
+            </div>
+
+            <div class="field">
+                <label for="authorId">Автор</label>
+                <select id="authorId" th:field="*{authorId}">
+                    <option value="">Выберите сотрудника</option>
+                    <option th:each="e : ${employees}" th:value="${e.id}"
+                            th:text="${e.fullName} + ' — ' + ${e.departmentName}"></option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="executorId">Исполнитель</label>
+                <select id="executorId" th:field="*{executorId}">
+                    <option value="">Выберите сотрудника</option>
+                    <option th:each="e : ${employees}" th:value="${e.id}"
+                            th:text="${e.fullName} + ' — ' + ${e.departmentName}"></option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="description">Описание</label>
+                <textarea id="description" th:field="*{description}" placeholder="Что нужно сделать"></textarea>
+            </div>
+
+            <div class="field">
+                <label for="dueDateLocal">Срок выполнения</label>
+                <input type="datetime-local" id="dueDateLocal" th:field="*{dueDateLocal}"/>
+            </div>
+
+            <input type="hidden" id="timeZone" th:field="*{timeZone}"/>
+
+            <button type="submit" class="btn">Создать заявку</button>
+            <a th:href="@{/requests}" class="btn btn--ghost">Отмена</a>
+        </form>
+    </div>
+</main>
+
+<script th:inline="javascript">
+    document.getElementById('timeZone').value = Intl.DateTimeFormat().resolvedOptions().timeZone;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: RequestTracker
+  datasource:
+    url: jdbc:postgresql://localhost:5432/request_tracker
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update   # В рамках тестового задания миграции не реализованы, поэтому update
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 500   # для более быстрого создания тестовых данных
+    show-sql: false
+  thymeleaf:
+    cache: false
